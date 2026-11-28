@@ -1,0 +1,636 @@
+import type { SurekitTool, ToolboxDrawer } from '../types/optimizer';
+
+export const MENU_CATEGORIES = [
+  { number: 1, title: 'Start Here', subtitle: 'Beginner guide, folder overview & versions' },
+  { number: 2, title: 'My projects', subtitle: 'Folder picker, recent history & manifest inspection' },
+  { number: 3, title: 'Run this project', subtitle: 'List and safely execute project scripts' },
+  { number: 4, title: 'Packages and updates', subtitle: 'Outdated check, install, update, pin & remove' },
+  { number: 5, title: 'Tools and NPX', subtitle: 'Run registry tools with quoted arguments' },
+  { number: 6, title: 'Diagnose a problem', subtitle: 'Versions, dependency tree & vulnerability audit' },
+  { number: 7, title: 'Settings and help', subtitle: 'Saved preferences, help & plain-English guide' },
+  { number: 8, title: 'Node.js management', subtitle: 'Runtime paths and Windows LTS management' },
+  { number: 9, title: 'Project and npm configuration', subtitle: 'Edit package.json, .npmrc & restore backups' },
+  { number: 10, title: 'Toolbox', subtitle: '44 organized tools across 9 physical drawers' },
+  { number: 11, title: 'Python management', subtitle: 'Interpreters, .venv, pip packages & .py scripts' },
+] as const;
+
+export const DRAWER_ORDER: { id: ToolboxDrawer; label: string; summary: string }[] = [
+  { id: 'learning', label: 'learning', summary: 'Interactive npm quiz, beginner guide & practice sandbox' },
+  { id: 'fun', label: 'fun', summary: 'Local dice roll & cowsay NPX practice' },
+  { id: 'repair', label: 'repair', summary: 'Diagnosis, registry ping, cache verify, install & ci' },
+  { id: 'windows-apps', label: 'windows-apps', summary: 'Git, winget App Installer & Media Player Legacy' },
+  { id: 'projects', label: 'projects', summary: 'Project folder inspection, scripts & execution' },
+  { id: 'packages', label: 'packages', summary: 'Outdated checks, install, update, pin, remove & NPX' },
+  { id: 'node', label: 'node', summary: 'Node.js/npm setup inspection & LTS installer' },
+  { id: 'configuration', label: 'configuration', summary: 'Manifest/npmrc editors, backups & preferences' },
+  { id: 'python', label: 'python', summary: 'Python interpreters, .venv, pip & script runner' },
+];
+
+export const SUREKIT_TOOLS: SurekitTool[] = [
+  // Category 1 & Drawer: learning (3 tools)
+  {
+    id: 'beginner-guide',
+    categoryNumber: 1,
+    categoryTitle: 'Start Here',
+    drawer: 'learning',
+    name: 'Beginner guide',
+    description: 'Plain-English explanation of Node.js, npm, NPX, Python .venv, and safe project inspection.',
+    risk: 'LOCAL',
+    handler: 'guide',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'npm-quiz',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'learning',
+    name: 'Interactive npm quiz',
+    description: '3-question local check on package.json, lockfiles, and npm exec safety (zero downloads).',
+    risk: 'LOCAL',
+    handler: 'quiz',
+    requiresConfirmation: false,
+    requiresInput: [
+      {
+        label: 'Q1: What file locks exact dependency versions?',
+        placeholder: 'Select answer',
+        defaultValue: 'package-lock.json',
+        inputType: 'select',
+        options: ['package-lock.json', 'README.md', '.gitignore'],
+      },
+      {
+        label: 'Q2: Which flag previews removal without writing disk?',
+        placeholder: 'Select answer',
+        defaultValue: '--dry-run',
+        inputType: 'select',
+        options: ['--dry-run', '--force', '--global'],
+      },
+      {
+        label: 'Q3: What approves CHANGE, RUN, or ADMIN tools?',
+        placeholder: 'Select answer',
+        defaultValue: 'Exact uppercase YES',
+        inputType: 'select',
+        options: ['Exact uppercase YES', 'Pressing Enter', 'Any letter y'],
+      },
+    ],
+  },
+  {
+    id: 'learning-playground',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'learning',
+    name: 'Create separate practice project',
+    description: 'Creates an isolated practice project with hello.js under NPM Optimizer playgrounds without modifying active repos.',
+    risk: 'CHANGE',
+    handler: 'playground',
+    requiresConfirmation: true,
+  },
+
+  // Drawer: fun (2 tools)
+  {
+    id: 'local-dice',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'fun',
+    name: 'Roll local dice',
+    description: 'Runs locally with zero downloads or file edits.',
+    risk: 'LOCAL',
+    handler: 'dice',
+    requiresConfirmation: false,
+    requiresInput: [
+      { label: 'Sides', placeholder: '6', defaultValue: '6', inputType: 'select', options: ['4', '6', '8', '10', '12', '20'] },
+    ],
+  },
+  {
+    id: 'cowsay-npx',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'fun',
+    name: 'Run cowsay via NPX',
+    description: 'Runs cowsay with suggested arguments after reviewing the exact Node/npm exec command and YES confirmation.',
+    risk: 'RUN',
+    handler: 'cowsay',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Message', placeholder: 'NPM Optimizer works', defaultValue: 'NPM Optimizer works' },
+    ],
+  },
+
+  // Drawer: repair (5 tools)
+  {
+    id: 'repair-diagnosis',
+    categoryNumber: 6,
+    categoryTitle: 'Diagnose a problem',
+    drawer: 'repair',
+    name: 'Full environment diagnosis',
+    description: 'Inspects Node/npm versions, manifest health, lockfile presence, and Python readiness without applying fixes.',
+    risk: 'CHECK',
+    handler: 'diagnosis',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'registry-ping',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'repair',
+    name: 'Registry ping',
+    description: 'Tests connectivity and latency to the configured npm registry (read-only).',
+    risk: 'CHECK',
+    handler: 'ping',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'cache-verify',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'repair',
+    name: 'Verify and tidy npm cache',
+    description: 'Runs npm cache verify to validate cached tarballs and remove corrupted entries.',
+    risk: 'CHANGE',
+    handler: 'cache',
+    requiresConfirmation: true,
+  },
+  {
+    id: 'reconcile-deps',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'repair',
+    name: 'Reconcile dependencies (npm install)',
+    description: 'Runs npm install in the active project folder. May update node_modules, lockfiles, and run lifecycle scripts.',
+    risk: 'CHANGE',
+    handler: 'dependencies',
+    requiresConfirmation: true,
+  },
+  {
+    id: 'clean-ci-install',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'repair',
+    name: 'Clean lockfile reinstall (npm ci)',
+    description: 'Deletes existing node_modules and performs a deterministic install from package-lock.json.',
+    risk: 'CHANGE',
+    handler: 'cleaninstall',
+    requiresConfirmation: true,
+  },
+
+  // Drawer: windows-apps (3 tools)
+  {
+    id: 'install-git',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'windows-apps',
+    name: 'Install Git for Windows (winget)',
+    description: 'Pre-checks winget and prepares `winget install --id Git.Git --exact --no-upgrade` with YES approval.',
+    risk: 'CHANGE',
+    handler: 'git',
+    requiresConfirmation: true,
+  },
+  {
+    id: 'install-winget',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'windows-apps',
+    name: 'App Installer / winget setup',
+    description: 'Upgrades Microsoft.AppInstaller via winget or opens the official Store handoff page if winget is absent.',
+    risk: 'CHANGE',
+    handler: 'winget',
+    requiresConfirmation: true,
+  },
+  {
+    id: 'legacy-media-player',
+    categoryNumber: 10,
+    categoryTitle: 'Toolbox',
+    drawer: 'windows-apps',
+    name: 'Windows Media Player Legacy capability',
+    description: 'Elevated Windows optional capability check and install (`Media.WindowsMediaPlayer~~~~0.0.12.0`).',
+    risk: 'ADMIN',
+    handler: 'legacyplayer',
+    requiresConfirmation: true,
+  },
+
+  // Category 2 & 3 -> Drawer: projects (7 tools)
+  {
+    id: 'folder-overview',
+    categoryNumber: 1,
+    categoryTitle: 'Start Here',
+    drawer: 'projects',
+    name: 'What can I do with this folder?',
+    description: 'Read-only local inspection of package.json, Python files, lockfiles, node_modules, and declared scripts.',
+    risk: 'CHECK',
+    handler: 'overview',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'choose-folder',
+    categoryNumber: 2,
+    categoryTitle: 'My projects',
+    drawer: 'projects',
+    name: 'Choose / switch project folder',
+    description: 'Selects a project manifest or live workspace and persists your preference across sessions.',
+    risk: 'LOCAL',
+    handler: 'picker',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'recent-projects',
+    categoryNumber: 2,
+    categoryTitle: 'My projects',
+    drawer: 'projects',
+    name: 'Recent projects (up to 10)',
+    description: 'Switch between recently opened project directories without altering files.',
+    risk: 'LOCAL',
+    handler: 'recent',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'inspect-project',
+    categoryNumber: 2,
+    categoryTitle: 'My projects',
+    drawer: 'projects',
+    name: 'Inspect project manifest',
+    description: 'Reports declared dependency counts, lockfiles, node_modules presence, and engine requirements.',
+    risk: 'CHECK',
+    handler: 'inspect',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'list-scripts',
+    categoryNumber: 3,
+    categoryTitle: 'Run this project',
+    drawer: 'projects',
+    name: 'List project scripts',
+    description: 'Displays all npm scripts declared in package.json as plain text without executing them.',
+    risk: 'CHECK',
+    handler: 'scripts',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'run-script',
+    categoryNumber: 3,
+    categoryTitle: 'Run this project',
+    drawer: 'projects',
+    name: 'Run a listed script',
+    description: 'Previews script body and pre/post hooks, then requires YES confirmation before running.',
+    risk: 'RUN',
+    handler: 'runscript',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Script name', placeholder: 'build', defaultValue: 'lint' },
+    ],
+  },
+  {
+    id: 'project-health',
+    categoryNumber: 6,
+    categoryTitle: 'Diagnose a problem',
+    drawer: 'projects',
+    name: 'Project health & vulnerability audit',
+    description: 'Checks direct dependency tree (`npm ls`) and lockfile advisories (`npm audit --package-lock-only`).',
+    risk: 'CHECK',
+    handler: 'health',
+    requiresConfirmation: false,
+  },
+
+  // Category 4 & 5 -> Drawer: packages (7 tools)
+  {
+    id: 'check-outdated',
+    categoryNumber: 4,
+    categoryTitle: 'Packages and updates',
+    drawer: 'packages',
+    name: 'Check outdated direct packages',
+    description: 'Queries configured registry for installed vs. wanted vs. latest versions (read-only).',
+    risk: 'CHECK',
+    handler: 'outdated',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'install-package',
+    categoryNumber: 4,
+    categoryTitle: 'Packages and updates',
+    drawer: 'packages',
+    name: 'Install a named package',
+    description: 'Verifies registry package metadata first, pins exact resolved version, and requires YES approval.',
+    risk: 'CHANGE',
+    handler: 'install',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Package name', placeholder: 'picocolors' },
+    ],
+  },
+  {
+    id: 'update-package',
+    categoryNumber: 4,
+    categoryTitle: 'Packages and updates',
+    drawer: 'packages',
+    name: 'Update a selected package',
+    description: 'Updates a single declared package within its version range after explicit confirmation.',
+    risk: 'CHANGE',
+    handler: 'update',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Declared package name', placeholder: 'lucide-react' },
+    ],
+  },
+  {
+    id: 'pin-package-version',
+    categoryNumber: 4,
+    categoryTitle: 'Packages and updates',
+    drawer: 'packages',
+    name: 'Choose an exact package version',
+    description: 'Verifies exact version in registry and runs `npm install --save-exact <pkg>@<ver>`.',
+    risk: 'CHANGE',
+    handler: 'pin',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Package name', placeholder: 'express' },
+      { label: 'Exact version (x.y.z)', placeholder: '4.21.2' },
+    ],
+  },
+  {
+    id: 'remove-package',
+    categoryNumber: 4,
+    categoryTitle: 'Packages and updates',
+    drawer: 'packages',
+    name: 'Remove a declared package',
+    description: 'Uninstalls a declared package from package.json and lockfile after confirmation.',
+    risk: 'CHANGE',
+    handler: 'remove',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Package name to remove', placeholder: 'moment' },
+    ],
+  },
+  {
+    id: 'run-npx-tool',
+    categoryNumber: 5,
+    categoryTitle: 'Tools and NPX',
+    drawer: 'packages',
+    name: 'Run an NPX tool with arguments',
+    description: 'Validates package binary, parses quoted arguments safely, previews Node CLI invocation, and asks for YES.',
+    risk: 'RUN',
+    handler: 'npx',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Package name', placeholder: 'cowsay' },
+      { label: 'Arguments', placeholder: '--help "NPM Optimizer"' },
+    ],
+  },
+  {
+    id: 'npx-practice-guide',
+    categoryNumber: 5,
+    categoryTitle: 'Tools and NPX',
+    drawer: 'packages',
+    name: 'NPX practice guide',
+    description: 'Explains safe NPX argument quoting, caching, and verification rules.',
+    risk: 'LOCAL',
+    handler: 'npxguide',
+    requiresConfirmation: false,
+  },
+
+  // Category 8 -> Drawer: node (3 tools)
+  {
+    id: 'check-versions',
+    categoryNumber: 1,
+    categoryTitle: 'Start Here',
+    drawer: 'node',
+    name: 'Check Node.js and npm versions',
+    description: 'Executes `node --version` and `npm --version` on the active host.',
+    risk: 'CHECK',
+    handler: 'versions',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'node-setup',
+    categoryNumber: 8,
+    categoryTitle: 'Node.js management',
+    drawer: 'node',
+    name: 'My Node.js setup & executable paths',
+    description: 'Locates node.exe, npm.cmd, winget, nvm, fnm, and volta paths and detects active version managers.',
+    risk: 'CHECK',
+    handler: 'nodesetup',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'node-lts-manage',
+    categoryNumber: 8,
+    categoryTitle: 'Node.js management',
+    drawer: 'node',
+    name: 'Available Node.js LTS versions / install / update',
+    description: 'Queries OpenJS.NodeJS.LTS via winget, blocks if nvm/fnm/volta or running node processes conflict.',
+    risk: 'ADMIN',
+    handler: 'nodemanage',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Action', placeholder: 'Show available LTS versions', defaultValue: 'Show available LTS versions', inputType: 'select', options: ['Show available LTS versions', 'Install Node.js LTS', 'Update existing Node.js LTS'] },
+    ],
+  },
+
+  // Category 7 & 9 -> Drawer: configuration (5 tools)
+  {
+    id: 'edit-project-manifest',
+    categoryNumber: 9,
+    categoryTitle: 'Project and npm configuration',
+    drawer: 'configuration',
+    name: 'Edit package.json fields (with backup)',
+    description: 'Atomic edit of description, private flag, engines.node, or scripts with SHA-256 verification and byte backup.',
+    risk: 'CHANGE',
+    handler: 'projectedit',
+    requiresConfirmation: true,
+  },
+  {
+    id: 'edit-npmrc',
+    categoryNumber: 9,
+    categoryTitle: 'Project and npm configuration',
+    drawer: 'configuration',
+    name: 'Edit project or user .npmrc settings',
+    description: 'Edit save-exact, fund, audit, ignore-scripts, loglevel, https registry, or cache (supports RESET).',
+    risk: 'CHANGE',
+    handler: 'npmedit',
+    requiresConfirmation: true,
+  },
+  {
+    id: 'restore-backup',
+    categoryNumber: 9,
+    categoryTitle: 'Project and npm configuration',
+    drawer: 'configuration',
+    name: 'Restore a configuration backup',
+    description: 'Verifies current file hash against backup record and restores exact original bytes.',
+    risk: 'CHANGE',
+    handler: 'restore',
+    requiresConfirmation: true,
+  },
+  {
+    id: 'view-settings',
+    categoryNumber: 7,
+    categoryTitle: 'Settings and help',
+    drawer: 'configuration',
+    name: 'View saved settings',
+    description: 'Displays current workspace folder, settings storage path, and recent project count.',
+    risk: 'LOCAL',
+    handler: 'settings',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'menu-help',
+    categoryNumber: 7,
+    categoryTitle: 'Settings and help',
+    drawer: 'configuration',
+    name: 'NPM Optimizer command reference & help',
+    description: 'Full overview of shortcuts (B, D, T, H, ESC), confirmation rules, and NO_COLOR behavior.',
+    risk: 'LOCAL',
+    handler: 'help',
+    requiresConfirmation: false,
+  },
+
+  // Category 11 -> Drawer: python (9 tools)
+  {
+    id: 'python-setup',
+    categoryNumber: 11,
+    categoryTitle: 'Python management',
+    drawer: 'python',
+    name: 'Inspect installed Pythons and project setup',
+    description: 'Discovers PATH and py-launcher interpreters (excluding Store aliases) and checks active .venv priority.',
+    risk: 'CHECK',
+    handler: 'pythonsetup',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'python-select-base',
+    categoryNumber: 11,
+    categoryTitle: 'Python management',
+    drawer: 'python',
+    name: 'Select base Python for this session',
+    description: 'Chooses session base interpreter without altering Windows PATH or existing .venv.',
+    risk: 'LOCAL',
+    handler: 'pythonselect',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Interpreter', placeholder: 'Python 3.10.11 (default)', defaultValue: 'Python 3.10.11 (default)', inputType: 'select', options: ['Python 3.10.11 (default)', 'Python 3.14.7', 'Python 3.15.2'] },
+    ],
+  },
+  {
+    id: 'python-create-venv',
+    categoryNumber: 11,
+    categoryTitle: 'Python management',
+    drawer: 'python',
+    name: 'Create a project .venv',
+    description: 'Previews `python -m venv .venv` with bundled pip; never overwrites an existing .venv.',
+    risk: 'CHANGE',
+    handler: 'pythonvenv',
+    requiresConfirmation: true,
+  },
+  {
+    id: 'python-list-packages',
+    categoryNumber: 11,
+    categoryTitle: 'Python management',
+    drawer: 'python',
+    name: 'List Python packages',
+    description: 'Runs read-only `pip list` against the active project .venv or base interpreter.',
+    risk: 'CHECK',
+    handler: 'pythonpackages',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'python-pip-check',
+    categoryNumber: 11,
+    categoryTitle: 'Python management',
+    drawer: 'python',
+    name: 'Check Python dependency compatibility (pip check)',
+    description: 'Verifies installed Python packages have compatible dependencies (isolated child environment).',
+    risk: 'CHECK',
+    handler: 'pythonhealth',
+    requiresConfirmation: false,
+  },
+  {
+    id: 'python-install-pkg',
+    categoryNumber: 11,
+    categoryTitle: 'Python management',
+    drawer: 'python',
+    name: 'Install a Python package in .venv',
+    description: 'Requires verified project .venv; enforces `--only-binary=:all: --no-user` and isolated PIP env.',
+    risk: 'CHANGE',
+    handler: 'pythoninstall',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'PyPI package name', placeholder: 'requests' },
+    ],
+  },
+  {
+    id: 'python-update-pkg',
+    categoryNumber: 11,
+    categoryTitle: 'Python management',
+    drawer: 'python',
+    name: 'Update a Python package in .venv',
+    description: 'Upgrades a wheel-only package inside the project .venv after preview and YES approval.',
+    risk: 'CHANGE',
+    handler: 'pythonupdate',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Package name to update', placeholder: 'requests' },
+    ],
+  },
+  {
+    id: 'python-remove-pkg',
+    categoryNumber: 11,
+    categoryTitle: 'Python management',
+    drawer: 'python',
+    name: 'Remove a Python package from .venv',
+    description: 'Uninstalls a package from the project .venv without touching shared system Python.',
+    risk: 'CHANGE',
+    handler: 'pythonremove',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Package name to remove', placeholder: 'requests' },
+    ],
+  },
+  {
+    id: 'python-run-script',
+    categoryNumber: 11,
+    categoryTitle: 'Python management',
+    drawer: 'python',
+    name: 'Run a project Python script with arguments',
+    description: 'Lists top-level .py files, parses quoted arguments, and executes with `-B` after YES confirmation.',
+    risk: 'RUN',
+    handler: 'pythonscript',
+    requiresConfirmation: true,
+    requiresInput: [
+      { label: 'Script filename', placeholder: 'hello.py', defaultValue: 'hello.py' },
+      { label: 'Arguments', placeholder: '--verbose' },
+    ],
+  },
+];
+
+export const SUREKIT_CMD_LAUNCHER = `@echo off
+setlocal
+title NPM Optimizer - Python, Node.js and NPX
+if not exist "%~dp0NpmToolkit.ps1" (
+    echo NpmToolkit.ps1 is missing. Keep this launcher beside the NPM Optimizer files.
+    pause
+    exit /b 1
+)
+if not exist "%~dp0ToolkitActions.ps1" (
+    echo ToolkitActions.ps1 is missing. Keep this launcher beside the NPM Optimizer files.
+    pause
+    exit /b 1
+)
+if not exist "%~dp0Optimizer.ps1" (
+    echo Optimizer.ps1 is missing. Keep this launcher beside the NPM Optimizer files.
+    pause
+    exit /b 1
+)
+if not exist "%~dp0Toolbox.ps1" (
+    echo Toolbox.ps1 is missing. Keep the entire NPM Optimizer outputs folder together.
+    pause
+    exit /b 1
+)
+if not exist "%~dp0WorkspaceUI.ps1" (
+    echo WorkspaceUI.ps1 is missing. Keep the entire NPM Optimizer outputs folder together.
+    pause
+    exit /b 1
+)
+powershell.exe -STA -NoProfile -ExecutionPolicy Bypass -File "%~dp0NpmToolkit.ps1"
+if errorlevel 1 (
+    echo NPM Optimizer could not finish normally. Review the message above.
+    pause
+    exit /b 1
+)
+exit /b 0
+`;

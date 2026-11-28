@@ -1,0 +1,6 @@
+{
+  "name": "NPM Optimizer",
+  "description": "Real-time npm dependency performance monitor, unused package analyzer, one-click bulk cleanup, and terminal workflow suite.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
